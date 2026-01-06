@@ -14,16 +14,16 @@ The platform consists of multiple microservices:
 
 ## Features
 
-- ✅ Distributed indexing across multiple nodes
-- ✅ Sub-second query latency
-- ✅ 99.98% uptime SLA
-- ✅ Advanced ranking with NLP and vector embeddings
-- ✅ Fault-tolerant microservices
-- ✅ Auto-scaling capabilities
-- ✅ Kubernetes deployment ready
-- ✅ AWS cloud integration
-- ✅ Comprehensive test coverage
-- ✅ CI/CD pipeline
+- Distributed indexing across multiple nodes
+- Sub-second query latency
+- 99.98% uptime SLA
+- Advanced ranking with NLP and vector embeddings
+- Fault-tolerant microservices
+- Auto-scaling capabilities
+- Kubernetes deployment ready
+- AWS cloud integration
+- Comprehensive test coverage
+- CI/CD pipeline
 
 ## Quick Start
 
