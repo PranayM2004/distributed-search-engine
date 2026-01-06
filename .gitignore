@@ -1,0 +1,63 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+ENV/
+.venv
+*.egg-info/
+dist/
+build/
+
+# Java
+*.class
+*.jar
+*.war
+*.ear
+.gradle/
+build/
+bin/
+out/
+*.iml
+.idea/
+
+# C++
+*.o
+*.a
+*.so
+*.dylib
+build/
+cmake-build-*/
+
+# IDEs
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Docker
+*.log
+
+# Environment
+.env
+.env.local
+
+# AWS
+.aws/
+
+# Test
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Kubernetes
+*.kubeconfig
+

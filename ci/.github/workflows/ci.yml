@@ -1,0 +1,110 @@
+name: CI/CD Pipeline
+
+on:
+  push:
+    branches: [ main, develop ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    
+    services:
+      docker:
+        image: docker:latest
+        options: --privileged
+    
+    steps:
+    - uses: actions/checkout@v3
+    
+    - name: Set up Python
+      uses: actions/setup-python@v4
+      with:
+        python-version: '3.11'
+    
+    - name: Set up Java
+      uses: actions/setup-java@v3
+      with:
+        java-version: '17'
+        distribution: 'temurin'
+    
+    - name: Set up C++
+      run: |
+        sudo apt-get update
+        sudo apt-get install -y build-essential cmake
+    
+    - name: Install Python dependencies
+      run: |
+        pip install pytest requests
+        cd services/indexer && pip install -r requirements.txt
+        cd ../storage && pip install -r requirements.txt
+    
+    - name: Build Java service
+      run: |
+        cd services/query
+        ./gradlew build -x test
+    
+    - name: Build C++ service
+      run: |
+        cd services/ranking
+        mkdir build && cd build
+        cmake .. && make
+    
+    - name: Start services with Docker Compose
+      run: |
+        docker-compose up -d
+        sleep 30  # Wait for services to start
+    
+    - name: Run unit tests
+      run: |
+        pytest tests/test_indexer.py -v
+        pytest tests/test_query.py -v
+    
+    - name: Run integration tests
+      run: |
+        pytest tests/test_performance.py -v
+    
+    - name: Build Docker images
+      run: |
+        docker-compose build
+    
+    - name: Push images to registry
+      if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+      run: |
+        echo "${{ secrets.DOCKER_PASSWORD }}" | docker login -u "${{ secrets.DOCKER_USERNAME }}" --password-stdin
+        docker-compose push
+
+  security-scan:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v3
+    
+    - name: Run security scan
+      run: |
+        # Security scanning would go here
+        echo "Security scan placeholder"
+
+  deploy:
+    needs: [test, security-scan]
+    runs-on: ubuntu-latest
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    
+    steps:
+    - uses: actions/checkout@v3
+    
+    - name: Configure AWS credentials
+      uses: aws-actions/configure-aws-credentials@v2
+      with:
+        aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+        aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+        aws-region: us-east-1
+    
+    - name: Deploy to Kubernetes
+      run: |
+        kubectl apply -f k8s/
+    
+    - name: Deploy to AWS
+      run: |
+        bash aws/deploy.sh
+

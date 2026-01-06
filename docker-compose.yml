@@ -1,0 +1,68 @@
+version: '3.8'
+
+services:
+  indexer:
+    build:
+      context: ./services/indexer
+      dockerfile: Dockerfile
+    ports:
+      - "5001:5001"
+    environment:
+      - NODE_ID=node-0
+      - NUM_NODES=3
+    networks:
+      - search-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:5001/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  query:
+    build:
+      context: ./services/query
+      dockerfile: Dockerfile
+    ports:
+      - "5002:5002"
+    environment:
+      - RANKING_SERVICE_URL=http://ranking:5003
+      - INDEXER_SERVICE_URL=http://indexer:5001
+      - STORAGE_SERVICE_URL=http://storage:5004
+    depends_on:
+      - ranking
+      - storage
+    networks:
+      - search-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:5002/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  ranking:
+    build:
+      context: ./services/ranking
+      dockerfile: Dockerfile
+    ports:
+      - "5003:5003"
+    networks:
+      - search-network
+
+  storage:
+    build:
+      context: ./services/storage
+      dockerfile: Dockerfile
+    ports:
+      - "5004:5004"
+    networks:
+      - search-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:5004/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+networks:
+  search-network:
+    driver: bridge
+
