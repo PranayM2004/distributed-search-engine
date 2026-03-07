@@ -53,13 +53,6 @@ pytest tests/
 
 For detailed instructions, see [QUICKSTART.md](QUICKSTART.md) and [DEPLOYMENT.md](docs/DEPLOYMENT.md).
 
-## Performance Metrics
-
-- **Documents Indexed**: 100M+
-- **Query Latency**: < 1 second
-- **Uptime**: 99.98%
-- **Throughput**: 50K+ queries/second
-- **Cost Reduction**: 15% through auto-scaling
 
 ## Project Structure
 
